@@ -7,6 +7,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://openrouter.ai; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -107,7 +108,8 @@ fieldset{border:0;margin:0 0 16px;padding:0}legend{font-size:14px;font-weight:50
 @media(max-width:700px){header{padding:14px var(--g) 6px}.lead{flex:1 1 0}.bar{order:3;width:100%;margin-left:-12px;width:calc(100% + 12px)}.bar .ic{width:36px}.bar button{padding-inline:8px}.seg{margin-left:auto}body,body[data-v=day]{--g:16px}.bk{margin:8px 0 4px}.fr details[open]{padding-bottom:6px}h1{font-size:27px}h1 span{font-size:16px;margin-top:2px}.fr strong{flex:1 1 100%;margin-top:6px}}
 @media(max-width:600px){.row{grid-template-columns:28px 1fr 1fr}.row .t,.row .m,.row .d{grid-column:2/-1}.row .s{grid-column:2/3}.row .e{grid-column:3/4}.ev.hast{padding-right:40px}dialog{padding:20px}}
 </style>
-<script src="site-storage.js"></script></head><body>
+<script src="site-storage.js"></script>
+<script src="site-ai.js"></script></head><body>
 <header><div class="lead"><h1 id="title">My schedule</h1><p id="next" aria-live="polite">Opening your schedule…</p></div>
 <div class="bar"><button id="prev" class="ic" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="today">Today</button><button id="tmr">Tomorrow</button><button id="fwd" class="ic" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 <div class="seg" role="group" aria-label="View"><button id="vday">Day</button><button id="vweek">Week</button></div>
@@ -147,8 +149,8 @@ fieldset{border:0;margin:0 0 16px;padding:0}legend{font-size:14px;font-weight:50
 <div class="act"><div class="l"><button type="button" class="pl" id="n-ask" hidden>Allow notifications</button></div><button type="button" id="n-x">Close</button><button type="button" class="go" id="n-ics">Save reminders file</button></div></dialog>
 <dialog id="sd" aria-label="Search events"><label>Search events<input class="f" id="q" type="search" autocomplete="off"></label><div id="res"></div><div class="act"><button id="sx">Close</button></div></dialog>
 <dialog id="td" aria-labelledby="tdh"><h2 id="tdh">Add your timetable</h2>
-<form id="tf" novalidate><p class="hint" id="t-hint">Choose a calendar file (.ics), or type or paste your classes with their days and times. You check the classes before anything is added.</p>
-<label>Calendar file<input class="f" type="file" id="t-file" multiple accept=".ics,.txt,text/calendar,text/plain"></label>
+<form id="tf" novalidate><p class="hint" id="t-hint">Choose screenshots, a calendar file (.ics) or the saved web page. Pictures need the days and times in them, and your OpenRouter key in Assistant. You check the classes before anything is added.</p>
+<label>Pictures or file<input class="f" type="file" id="t-file" multiple accept="image/jpeg,image/png,image/webp,image/gif,.html,.htm,.txt,.csv,.ics,text/calendar"></label>
 <label>Or paste or type your classes<textarea class="f" id="t-text" rows="4" maxlength="20000" placeholder="Monday&#10;9:00-11:00 Philosophy, Room 2.3&#10;14:00-15:50 Maths, Room 3.4"></textarea></label>
 <div class="two"><label>Your group or course<input class="f" id="t-group" maxlength="120" autocomplete="off"></label><label>Last day of term (optional)<input class="f" type="date" id="t-until"></label></div>
 <div class="act"><div class="l"><button type="button" class="del" id="t-clear">Remove imported classes</button></div><button type="button" id="t-stop">Cancel</button><button class="go" id="t-read">Read timetable</button></div></form>
@@ -353,7 +355,7 @@ $('t-clear').onclick=async()=>{if(ctl||busy)return;const o=evs.filter(e=>e.src==
 function step(rev){$('tf').hidden=rev;$('tr').hidden=!rev}
 $('td').onpaste=e=>{const f=e.clipboardData?.files;if(f?.length&&!$('tr').contains(e.target)){e.preventDefault();$('t-file').files=f}};
 $('td').onclose=()=>ctl?.abort();$('t-stop').onclick=()=>ctl?ctl.abort():$('td').close();$('t-back').onclick=()=>{terr('');step(false)};
-$('tf').onsubmit=async x=>{x.preventDefault();if(ctl)return;const fs=[...$('t-file').files],g=$('t-group').value.trim();terr('');const words=$('t-text').value.trim();if(!fs.length&&!words)return terr('Choose a calendar file, or type your classes.');
+$('tf').onsubmit=async x=>{x.preventDefault();if(ctl)return;const fs=[...$('t-file').files],g=$('t-group').value.trim();terr('');const words=$('t-text').value.trim();if(!fs.length&&!words)return terr('Choose a picture or file, or type your classes.');
  const im=fs.filter(f=>f.type.startsWith('image/')),cal=fs.filter(f=>/\.ics$/i.test(f.name)||f.type=='text/calendar'),tx=fs.filter(f=>!im.includes(f)&&!cal.includes(f));if(tx.some(f=>!/\.(html?|txt|csv)$/i.test(f.name)))return terr('That file type can’t be read. Use a screenshot, a calendar file (.ics) or the saved .html page.');
  const me=ctl=new AbortController();$('t-read').disabled=true;$('t-read').textContent=im.length?'Reading, up to 2 minutes…':'Reading…';$('t-stop').textContent='Stop';
  try{const own=[],tell=[];let txt='',a={};
@@ -361,7 +363,7 @@ $('tf').onsubmit=async x=>{x.preventDefault();if(ctl)return;const fs=[...$('t-fi
  if(words){const c=typed(words);if(c.classes.length){own.push(...c.classes);if(c.lost.length)tell.push('These lines weren’t understood: '+c.lost.slice(0,5).map(l=>'“'+l.slice(0,60)+'”').join(', ')+(c.lost.length>5?` and ${c.lost.length-5} more.`:'.'))}else txt=words+'\n'}
  for(const f of tx){const t=await f.text(),c=/\.html?$/i.test(f.name)?page(t):t;if(!c)return terr('That page file has no timetable text in it. Use a screenshot instead.');if(/\.txt$/i.test(f.name)){const q=typed(t);if(q.classes.length&&!q.lost.length){own.push(...q.classes);continue}}txt+=c+'\n'}
  if(me.signal.aborted)return;
- if(im.length||txt){const sample=await window.claude?.use('sample');if(me.signal.aborted)return;if(!sample)return terr(im.length||tx.length?'That file can’t be read here. Use a calendar file (.ics), or type your classes.':'Those lines weren’t understood. Write a day, then a time and a name, like “Mon 9:00-11:00 Philosophy”.');
+ if(im.length||txt){const sample=await window.claude?.use('sample');if(me.signal.aborted)return;if(!sample)return terr(im.length||tx.length?'To read this, open Assistant and add your OpenRouter key first. Or type your classes instead.':'Those lines weren’t understood. Write a day, then a time and a name, like “Mon 9:00-11:00 Philosophy”.');
  const lim=await sample.limits().catch(()=>null);if(im.length&&!lim?.images)return terr(SAY.images_unavailable);if(im.length>(lim?.images?.maxCount??99))return terr(`Use up to ${lim.images.maxCount} pictures at a time.`);
  if(new Blob([txt]).size>230000)return terr('That file is too big to read at once. Use a screenshot of your own group instead.');
  const c=im.length?await cut(im,lim.images.maxCount):{};if(me.signal.aborted)return;const o={signal:me.signal,modelTier:'complex',cache:false,...(im.length?{images:c.pics}:{})};a=await sample.json(ask(g,txt,c.cuts),o);if(me.signal.aborted)return;
@@ -375,7 +377,7 @@ $('tf').onsubmit=async x=>{x.preventDefault();if(ctl)return;const fs=[...$('t-fi
  if(!rows.length)return terr(cal.length&&!im.length?'No upcoming classes were found in that calendar file.':'No classes found. Make sure the days, times and class names show in the picture, then try again.');
  {const seen=new Set();rows=rows.filter(r=>{const k=[r.title.toLowerCase(),r.date||r.day,r.start,r.week,r.dates?r.room+r.end:''].join('|');return!seen.has(k)&&seen.add(k)})}
  rows.sort((p,q)=>p.other-q.other||p.date.localeCompare(q.date)||(p.day+6)%7-(q.day+6)%7||un(p.start)-un(q.start));mem.set('group',g);$('t-end').value=$('t-until').value;$('t-rep').value=oneWeek()?'weekly':'once';review([a.note?String(a.note):'',!g&&gs.length>1?'It covers several groups: untick the ones that aren’t yours, or go back and type your group.':'',new Set(rows.map(r=>r.day)).size==1?`Only ${DN[rows[0].day]} was found. If you have classes on other days, go back and add pictures that show them too.`:''].filter(Boolean).join(' '))}
- catch(e){if(e?.code!='cancelled')terr(SAY[e?.code]||'Something went wrong while reading it. Try again.')}
+ catch(e){if(e?.code!='cancelled')terr(e?.say||SAY[e?.code]||'Something went wrong while reading it. Try again.')}
  finally{if(ctl==me)ctl=null;$('t-read').disabled=false;$('t-read').textContent='Read timetable';$('t-stop').textContent='Cancel'}};
 const monday=k=>plus(k,-((D(k).getDay()+6)%7)),oneWeek=()=>new Set(rows.filter(r=>r.date).map(r=>monday(r.date))).size==1;
 function review(note){const n=rows.filter(r=>r.use).length,x=rows.length-n;$('t-repl').hidden=!rows.some(r=>r.date&&!r.dates);$('t-endl').hidden=false;const old=evs.some(e=>e.src=='tt');$('t-note').textContent=`Found ${n} ${n==1?'class':'classes'}${x?`, plus ${x} that may be another group’s`:''}. Check them against your timetable and fix anything wrong. ${note}`;$('t-note').dataset.n=note;
@@ -487,5 +489,6 @@ async function connect(){const slow=setTimeout(()=>{say('Can’t reach your save
  }catch{off('Couldn’t open your saved schedule. Reload to try again.')}}
 const hot=window.claude?.hot;hot?.snapshot(()=>({cur,view,pq:$('pq').value,top:$('sc').scrollTop,edit,form:edit?read():null,draft,mv:mv&&{...mv,d:$('r-date').value,t:$('r-time').value},tt:$('td').open?{rows:$('tr').hidden?null:rows,note:$('t-note').dataset.n||'',g:$('t-group').value,x:$('t-text').value,u:$('t-until').value,end:$('t-end').value,rep:$('t-rep').value}:null}));
 function start(d={}){if(d.cur){cur=d.cur;view=d.view}render();$('pq').value=d.pq||'';d.cur?$('sc').scrollTop=d.top:home();connect().then(()=>{if(d.draft||d.mv){const w=()=>{if(!loaded)return setTimeout(w,100);if(d.draft){draft=d.draft;drawActs();$('ad').showModal()}else{move(d.mv.id,d.mv.k);if(mv){$('r-date').value=d.mv.d;$('r-time').value=d.mv.t;hint()}}};w()}if(d.tt){const w=()=>{if(!loaded)return setTimeout(w,100);$('t-group').value=d.tt.g;$('t-text').value=d.tt.x||'';$('t-until').value=d.tt.u;$('td').showModal();if(d.tt.rows){rows=d.tt.rows;$('t-end').value=d.tt.end||'';$('t-rep').value=d.tt.rep||'weekly';review(d.tt.note)}};w()}if(d.edit){const w=()=>{if(!loaded)return setTimeout(w,100);fill(d.form);open(d.edit,d.edit.k)};w()}})}
+window.scheduleApp={evs:()=>evs,acts:()=>acts,on,gaps,week,clean,stop,tm,hm,plus,today,D,nid,commit,ready,CATS,isDone};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script></body></html>
